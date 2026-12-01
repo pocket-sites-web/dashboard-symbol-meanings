@@ -2,7 +2,7 @@
 import Base from '../../../layouts/Base.astro';
 import Icon from '../../../components/Icon.astro';
 import { SYMBOLS, COLOURS, SEVERITY, usualColour, type Symbol, type Colour } from '../../../lib/symbols';
-import { getMakes, yearSpan } from '../../../lib/data';
+import { getMakes, yearSpan, thinSymbolIds } from '../../../lib/data';
 import { amazonUrl, SITE_URL } from '../../../lib/site';
 
 export function getStaticPaths() {
@@ -40,7 +40,7 @@ const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', it
   { '@type': 'ListItem', position: 3, name: s.name, item: `${SITE_URL}/lights/${s.id}/` },
 ] };
 ---
-<Base title={title} description={description} jsonLd={[crumbs, faq]}>
+<Base title={title} description={description} jsonLd={[crumbs, faq]} noindex={thinSymbolIds().has(s.id)}>
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a>›<a href="/lights/">All symbols</a>›<span>{s.name}</span></nav>
   <section class="symhero">
     <Icon id={s.id} colour={col} size={96} label={s.name} />

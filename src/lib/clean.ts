@@ -11,6 +11,7 @@ export function cleanMeaning(raw: string): string {
   t = t.replace(/\(\s*See[^)]*\)\.?/gi, '');                // (See “Automatic brake hold” on page 5-40.)
   t = t.replace(/\(\s*See\b.*$/i, '');                      // "(See." or "(See “Automatic." cut off
   t = t.replace(/\(\s*[“"][^)]*$/, '');                     // "( “All-Wheel" cut off
+  t = t.replace(/\s*\([^()]*\brefer to\b[^()]*\)/gi, '');   // (For more details, refer to More Details )
   // Sentences that only point to another manual section ("For more details, refer to Seat belts.").
   t = t.replace(/(^|[.!?]\s+)[^.!?]*\b(refer to|see the|see page)\b[^.!?]*([.!?]|$)/gi, '$1');
   t = t.replace(/\s*[■❈•]\s*/g, '. ');

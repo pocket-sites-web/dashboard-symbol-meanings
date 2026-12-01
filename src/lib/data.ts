@@ -16,7 +16,7 @@ export const slugify = (s: string) => s.toLowerCase().replace(/&/g, 'and').repla
 
 const enrich = (l: RawLight): Light => {
   const sym = (l.symbol && byId.get(l.symbol)) || matchSymbol(l.name);
-  return { ...l, meaning: cleanMeaning(l.meaning), sym, col: l.colour ?? usualColour(sym), colourKnown: !!l.colour, key: `${sym?.id ?? ''}|${l.name.toLowerCase()}|${l.colour ?? ''}` };
+  return { ...l, meaning: cleanMeaning(l.meaning), ...(l.action ? { action: cleanMeaning(l.action) } : {}), sym, col: l.colour ?? usualColour(sym), colourKnown: !!l.colour, key: `${sym?.id ?? ''}|${l.name.toLowerCase()}|${l.colour ?? ''}` };
 };
 
 // Lights change by generation, not by year: consecutive years with (nearly) the same light list

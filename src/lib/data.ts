@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { byId, matchSymbol, usualColour, type Colour, type Symbol } from './symbols';
+import { cleanMeaning } from './clean';
+import { SYMBOLS, byId, matchSymbol, usualColour, type Colour, type Symbol } from './symbols';
 
 // data/lights.json, written by scripts/import-lights.py: one record per make/model/year.
 export interface RawLight { name: string; symbol: string | null; colour: Colour | null; meaning: string; action?: string; page?: string }
@@ -15,7 +16,7 @@ export const slugify = (s: string) => s.toLowerCase().replace(/&/g, 'and').repla
 
 const enrich = (l: RawLight): Light => {
   const sym = (l.symbol && byId.get(l.symbol)) || matchSymbol(l.name);
-  return { ...l, sym, col: l.colour ?? usualColour(sym), colourKnown: !!l.colour, key: `${sym?.id ?? ''}|${l.name.toLowerCase()}|${l.colour ?? ''}` };
+  return { ...l, meaning: cleanMeaning(l.meaning), ...(l.action ? { action: cleanMeaning(l.action) } : {}), sym, col: l.colour ?? usualColour(sym), colourKnown: !!l.colour, key: `${sym?.id ?? ''}|${l.name.toLowerCase()}|${l.colour ?? ''}` };
 };
 
 // Lights change by generation, not by year: consecutive years with (nearly) the same light list
@@ -96,3 +97,10 @@ export function makeLights(mk: Make) {
 export const THIN_LIGHTS = 12;
 const modelLights = (m: Model) => new Set(m.gens.flatMap((g) => g.lights.map((l) => l.sym?.id ?? l.name.toLowerCase())));
 export const isThin = (m: Model) => modelLights(m).size < THIN_LIGHTS;
+
+/** Symbol pages with no car in our data: only generic text, so kept out of Google (noindex + not in the sitemap). */
+export function thinSymbolIds(): Set<string> {
+  const used = new Set<string>();
+  for (const m of getModels()) for (const g of m.gens) for (const l of g.lights) if (l.sym) used.add(l.sym.id);
+  return new Set(SYMBOLS.map((s) => s.id).filter((id) => !used.has(id)));
+}
